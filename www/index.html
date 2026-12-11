@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM کارگاه روشنایی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1a2330;--muted:#66727f;--line:#d9e0e7;--primary:#1f4e79;--soft:#e0ecf7;--accent:#c98a0b;
+--warn:#9a6208;--warn-soft:#fbefd3;--bad:#b42318;--bad-soft:#fde4e1;--ok:#1f7a45;--ok-soft:#dff3e6;--info:#3a5a8c;--info-soft:#e3ebf7;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.7}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e0a52c;outline-offset:2px}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+header{background:var(--primary);color:#fff;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;margin-inline-end:auto}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;font-weight:500;display:inline-block;text-decoration:none}
+.btn:hover{background:#f3f6f9}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+header .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+header .btn.add{background:#fff;color:var(--primary);font-weight:700}
+.btn.danger{color:var(--bad);border-color:#efc2bd}
+.btn.small{padding:2px 10px;font-size:13px}
+.stale{display:inline-block;background:#e0a52c;color:#1a2330;border-radius:10px;padding:0 7px;font-size:12px;margin-inline-start:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:12px 20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px}
+.stat b{display:block;font-size:19px}.stat span{color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:16px;padding:12px 20px 16px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0}
+.side-top{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+input[type=text],input[type=search],input[type=tel],input[type=email],input[type=time],select,textarea,.jd{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}
+.jd{cursor:pointer}
+textarea{resize:vertical;min-height:90px}
+.tabs,.filters{display:flex;gap:6px}
+.tab{flex:1;border:1px solid var(--line);background:#f3f6f9;border-radius:8px;padding:5px 8px;font-weight:500}
+.tab[aria-selected=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.badge{display:inline-block;min-width:22px;text-align:center;border-radius:11px;padding:0 7px;margin-inline-start:6px;background:var(--bad);color:#fff;font-size:12px}
+.list{overflow:auto;flex:1;padding:6px}
+.group-title{font-size:13px;color:var(--muted);padding:10px 8px 4px;font-weight:700}
+.item{display:block;width:100%;text-align:right;background:#fff;border:1px solid transparent;border-radius:8px;padding:8px 10px;margin-bottom:2px}
+.item:hover{background:#f3f6f9}
+.item[aria-current=true]{background:var(--soft);border-color:#b3cde6}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.name{font-weight:700}.sub{color:var(--muted);font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px}
+.dot.hot{background:var(--bad)}.dot.warm{background:#d99a1c}.dot.cold{background:#6b8fb8}
+.chip{display:inline-block;border-radius:6px;padding:0 8px;font-size:12px;font-weight:500;white-space:nowrap}
+.chip.overdue{background:var(--bad-soft);color:var(--bad)}.chip.today{background:var(--warn-soft);color:var(--warn)}
+.chip.new{background:var(--info-soft);color:var(--info)}.chip.upcoming{background:#eceff0;color:#53656a}
+.chip.done{background:var(--ok-soft);color:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:36px 16px}
+.detail{overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.dh{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.dh h2{margin:0;font-size:20px}
+.dh .actions{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dh select{width:auto}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.lb{border:1px solid #b3cde6;background:var(--soft);color:var(--primary);border-radius:18px;padding:1px 14px;text-decoration:none;font-weight:500;font-size:14px}
+.lb.tg{background:#e3f2fb;color:#1c6fa0;border-color:#b6dcf2}.lb.ei{background:#fff1dd;color:#9a5a08;border-color:#f0d3a8}.lb.wa{background:#e1f6e7;color:#1f7a45;border-color:#b3e0c0}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px}
+.kv div{font-size:14px}.kv span{color:var(--muted)}
+.notes{background:#f5f7fa;border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px}
+.box h3,h3.t{margin:0;font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:6px;font-weight:700}
+.seg button[aria-pressed=true].yes{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.seg button[aria-pressed=true].no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border:1px dashed #9db0c3;background:#f5f7fa;border-radius:16px;padding:0 11px;font-size:13px}
+.chips button:hover,.chips button.on{background:var(--soft);border-color:var(--primary)}
+.field label{display:block;font-weight:500;margin-bottom:2px;font-size:14px}
+.hint{color:var(--muted);font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.history{display:grid;gap:10px}
+.act{border:1px solid var(--line);border-inline-start:5px solid var(--ok);border-radius:8px;padding:8px 12px}
+.act.missed{border-inline-start-color:var(--bad)}
+.act .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.when{color:var(--muted);font-size:13px}
+.act .text{white-space:pre-wrap;margin-top:4px}
+.act .next{font-size:13px;color:var(--warn);margin-top:4px}
+.del{margin-inline-start:auto}
+table.ord{width:100%;border-collapse:collapse;font-size:14px}
+table.ord th,table.ord td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+dialog{border:none;border-radius:12px;padding:0;width:min(660px,95vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+dialog form,dialog .dbody{padding:18px;display:grid;gap:12px}
+dialog h3{margin:0}
+.dlg-actions{display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding-top:8px}
+.sec{font-weight:700;color:var(--primary);border-bottom:1px solid var(--line);padding-bottom:2px;margin-top:6px}
+.snap{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--line);padding:3px 0}
+#pk{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px;width:272px}
+#pk .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
+#pk .nav button{border:1px solid var(--line);background:#fff;border-radius:6px;width:30px}
+#pk .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+#pk .grid b{font-size:12px;color:var(--muted);font-weight:500}
+#pk .grid button{border:1px solid transparent;background:#fff;border-radius:6px;padding:2px 0}
+#pk .grid button:hover{background:var(--soft)}
+#pk .grid button.tod{border-color:var(--primary)}
+#pk .grid button.sel{background:var(--primary);color:#fff}
+#pk .foot{display:flex;justify-content:space-between;margin-top:6px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1a2330;color:#fff;padding:8px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1}
+[hidden]{display:none!important}
+@media (max-width:860px){.app{height:auto}main{grid-template-columns:1fr}.list{max-height:50vh}.g2,.g3{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>CRM کارگاه روشنایی</h1>
+    <span id="syncStat" class="hint" style="color:#fff"></span>
+    <button class="btn add" data-action="add-customer">+ مشتری جدید</button>
+    <button class="btn" data-action="open-data" id="dataBtn">اکسل و پشتیبان‌گیری</button>
+  </header>
+  <div class="stats" id="stats"></div>
+  <main>
+    <section class="panel" aria-label="فهرست مشتریان">
+      <div class="side-top">
+        <input type="search" id="search" placeholder="جستجوی نام، تلفن، محصول، شهر، برچسب…" aria-label="جستجو">
+        <div class="filters"><select id="fStage" aria-label="مرحله"></select><select id="fPri" aria-label="اولویت"></select></div>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-tab="follow" aria-selected="true">نیاز به پیگیری<span class="badge" id="followCount">0</span></button>
+          <button class="tab" role="tab" data-tab="all" aria-selected="false">همه مشتریان</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+    <section class="panel" aria-label="جزئیات مشتری"><div class="detail" id="detail"></div></section>
+  </main>
+</div>
+
+<dialog id="custDlg"><form id="custForm"></form></dialog>
+<dialog id="dataDlg"><div class="dbody" id="dataBody"></div></dialog>
+<input type="file" id="xlsxFile" accept=".xlsx,.csv,.txt" hidden>
+<input type="file" id="jsonFile" accept=".json,application/json" hidden>
+<div id="pk" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= تقویم شمسی ================= */
+const div=(a,b)=>~~(a/b), mod=(a,b)=>a-~~(a/b)*b;
+const BRK=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+function jalCal(jy){
+  const gy=jy+621; let leapJ=-14,jp=BRK[0],jm,jump=0,i;
+  for(i=1;i<BRK.length;i++){jm=BRK[i];jump=jm-jp;if(jy<jm)break;leapJ+=div(jump,33)*8+div(mod(jump,33),4);jp=jm;}
+  let n=jy-jp;
+  leapJ+=div(n,33)*8+div(mod(n,33)+3,4);
+  if(mod(jump,33)===4&&jump-n===4)leapJ+=1;
+  const leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150, march=20+leapJ-leapG;
+  if(jump-n<6)n=n-jump+div(jump+4,33)*33;
+  let leap=mod(mod(n+1,33)-1,4); if(leap===-1)leap=4;
+  return {leap,gy,march};
+}
+function g2d(gy,gm,gd){let d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*mod(gm+9,12)+2,5)+gd-34840408;return d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752;}
+function d2g(jdn){let j=4*jdn+139361631;j+=div(div(4*jdn+183187720,146097)*3,4)*4-3908;const i=div(mod(j,1461),4)*5+308;const gd=div(mod(i,153),5)+1,gm=mod(div(i,153),12)+1,gy=div(j,1461)-100100+div(8-gm,6);return{gy,gm,gd};}
+function j2d(jy,jm,jd){const r=jalCal(jy);return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1;}
+function d2j(jdn){
+  const g=d2g(jdn);let jy=g.gy-621;const r=jalCal(jy);const f=g2d(g.gy,3,r.march);let k=jdn-f;
+  if(k>=0){if(k<=185)return{jy,jm:1+div(k,31),jd:mod(k,31)+1};k-=186;}
+  else{jy-=1;k+=179;if(r.leap===1)k+=1;}
+  return{jy,jm:7+div(k,30),jd:mod(k,30)+1};
+}
+const jMonthLen=(jy,jm)=>jm<=6?31:jm<=11?30:(jalCal(jy).leap===0?30:29);
+const MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const pad=n=>String(n).padStart(2,"0");
+function isoToJ(iso){const[y,m,d]=iso.split("-").map(Number);return d2j(g2d(y,m,d));}
+function jToISO(jy,jm,jd){const g=d2g(j2d(jy,jm,jd));return g.gy+"-"+pad(g.gm)+"-"+pad(g.gd);}
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+const nowTime=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes());};
+const fa=s=>String(s).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const normDigits=s=>String(s==null?"":s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g,".");
+function fmtDate(iso){if(!iso)return"";const j=isoToJ(iso);return fa(j.jd)+" "+MONTHS[j.jm-1]+" "+fa(j.jy);}
+function fmtShort(iso){if(!iso)return"";const j=isoToJ(iso);return fa(j.jy+"/"+pad(j.jm)+"/"+pad(j.jd));}
+function fmtAt(at){return fmtDate(at.slice(0,10))+(at.length>10?"، "+fa(at.slice(11,16)):"");}
+const daysBetween=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+
+/* ================= ثابت‌ها و فیلدها ================= */
+const KEY="lighting-crm-v1",SNAP="lighting-crm-snaps",UNDO="lighting-crm-undo",LASTB="lighting-crm-lastbackup",TOMB="lighting-crm-tombs",SYNCK="lighting-crm-sync";
+const STAGES=["سرنخ جدید","بررسی نیاز","برآورد / نقشه","پیش‌فاکتور ارسال شد","مذاکره","سفارش قطعی","در حال تولید","تحویل شد","از دست رفته"];
+const LOST="از دست رفته";
+const PRI=["داغ","گرم","سرد"],PRI_CLASS={"داغ":"hot","گرم":"warm","سرد":"cold"};
+const SOURCES=["","معرفی دیگران","تماس ورودی","اینستاگرام","وب‌سایت","نمایشگاه","معمار / طراح","بازدید حضوری","تماس سرد","سایر"];
+const CTYPES=["","مالک (مشتری نهایی)","معمار / طراح داخلی","پیمانکار / مجری","فروشگاه / نمایندگی","سایر"];
+const PTYPES=["","آپارتمان","ویلا","اداری","تجاری / فروشگاه","هتل / رستوران","کارگاه / صنعتی","سایر"];
+const TEMPS=["","گرم (۳۰۰۰K)","آفتابی (۴۰۰۰K)","مهتابی (۶۰۰۰K)","RGB / رنگی","ترکیبی"];
+const BCOLORS=["","مشکی","سفید","طلایی","نقره‌ای / آلومینیوم","سایر"];
+const INSTALLS=["","توکار (داخل سقف)","روکار","آویز"];
+const PRODUCTS=["لاینر","نور مگنتی","ریل مگنتی","پروفیل LED","اسپات ریلی","چراغ دکوراتیو"];
+const KINDS={call:"تماس",message:"پیام",meeting:"جلسه",visit:"بازدید محل",sample:"ارسال نمونه / کاتالوگ"};
+const ORD_KINDS=["پیش‌فاکتور","سفارش"],ORD_ST=["ارسال شد","پذیرفته شد","تحویل شد","رد شد"],ORD_UNITS=["متر","عدد","ست"];
+const QUICK=["کاتالوگ / نمونه کار ارسال شد","نقشه یا متراژ دریافت شد","برآورد قیمت ارسال شد","درخواست کرد بعداً تماس بگیرم","وقت بازدید محل تعیین شد","قیمت را با رقیب مقایسه می‌کند","فعلاً پروژه شروع نشده"];
+/* t: sel / area / tel / email / dec (عدد اعشاری)، g: عنوان گروه، a: عنوان‌های قابل‌شناسایی در فایل اکسل */
+const F=[
+ {k:"firstName",l:"نام",g:"مشخصات",a:["نام","اسم","نام کوچک"]},
+ {k:"lastName",l:"نام خانوادگی",a:["نام خانوادگی","فامیل","فامیلی"]},
+ {k:"company",l:"شرکت / دفتر",a:["شرکت","دفتر","نام شرکت"]},
+ {k:"ctype",l:"نوع مشتری",t:"sel",o:CTYPES,a:["نوع مشتری"]},
+ {k:"mobile",l:"موبایل",g:"تماس",t:"tel",a:["موبایل","همراه","تلفن همراه","شماره موبایل","شماره همراه","شماره تماس","شماره تلفن"]},
+ {k:"landline",l:"تلفن ثابت",t:"tel",a:["تلفن ثابت","ثابت","تلفن دفتر"]},
+ {k:"telegram",l:"آیدی تلگرام",a:["تلگرام"]},
+ {k:"eitaa",l:"آیدی ایتا",a:["ایتا"]},
+ {k:"email",l:"ایمیل",t:"email",a:["ایمیل","email"]},
+ {k:"product",l:"محصول مورد نیاز",g:"پروژه و نیاز",chips:PRODUCTS,a:["محصول","محصول مورد نیاز","محصولمورد نیاز","نیاز","کالا"]},
+ {k:"area",l:"متراژ (متر)",t:"dec",a:["متراژ","متراژ (متر)","مقدار","متر"]},
+ {k:"ptype",l:"نوع پروژه",t:"sel",o:PTYPES,a:["نوع پروژه","کاربری"]},
+ {k:"city",l:"شهر",a:["شهر"]},
+ {k:"address",l:"آدرس پروژه",t:"area",a:["آدرس","نشانی","آدرس پروژه"]},
+ {k:"temp",l:"رنگ نور",t:"sel",o:TEMPS,a:["رنگ نور","دمای رنگ"]},
+ {k:"bodyColor",l:"رنگ بدنه",t:"sel",o:BCOLORS,a:["رنگ بدنه"]},
+ {k:"install",l:"نوع نصب",t:"sel",o:INSTALLS,a:["نوع نصب","نصب"]},
+ {k:"budget",l:"بودجه تقریبی (تومان)",t:"dec",a:["بودجه"]},
+ {k:"needDate",l:"زمان مورد نیاز",a:["زمان مورد نیاز","زمان نیاز","موعد"]},
+ {k:"stage",l:"مرحله فروش",g:"فروش",t:"sel",o:STAGES,a:["مرحله","مرحله فروش","وضعیت"]},
+ {k:"priority",l:"اولویت",t:"sel",o:PRI,a:["اولویت"]},
+ {k:"source",l:"منبع آشنایی",t:"sel",o:SOURCES,a:["منبع","منبع آشنایی"]},
+ {k:"owner",l:"کارشناس پیگیری",a:["کارشناس","کارشناس فروش","مسئول پیگیری"]},
+ {k:"tags",l:"برچسب‌ها",a:["برچسب","برچسب‌ها","تگ"]},
+ {k:"notes",l:"نیازها و توضیحات",g:"توضیحات",t:"area",a:["توضیحات","یادداشت","توضیح","نیازها"]}
+];
+const FULLN=["نامونامخانوادگی","نامکامل","اسموفامیل","اسمفامیل","نامونامخانوادگیمشتری","نامومشخصات","نامومشخصاتمشتری","مشتری","ناممشتری"];
+
+let customers=[],tombs={},selectedId=null,tab="follow",query="",fStage="",fPri="",editingId=null,draft,odraft;
+const newDraft=()=>{draft={kind:"call",answered:true,text:"",date:todayISO(),time:nowTime(),next:""};};
+const newOrder=()=>{odraft={kind:"پیش‌فاکتور",date:todayISO(),spec:"",qty:"",unit:"متر",price:"",status:"ارسال شد"};};
+
+/* ================= ابزارها ================= */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const $=id=>document.getElementById(id);
+let tt;function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),3500);}
+const num=s=>Number(normDigits(s).replace(/[^\d.]/g,""))||0;
+const fmt=(x,d=0)=>fa(Number(x).toLocaleString("en-US",{maximumFractionDigits:d}).replace(/,/g,"٬").replace(/\./g,"٫"));
+const money=n=>fmt(n)+" تومان";
+const opts=(list,val,empty)=>list.concat(val&&!list.includes(val)?[val]:[]).map(o=>`<option value="${esc(o)}" ${o===val?"selected":""}>${esc(o||empty||"—")}</option>`).join("");
+const handle=s=>String(s||"").trim().replace(/^https?:\/\/[^\/]+\//,"").replace(/^@/,"");
+function landDial(s){const d=normDigits(s).replace(/\D/g,"");return d.startsWith("0")?"+98"+d.slice(1):"+"+d;}
+function normMobile(s){
+  let d=normDigits(s).replace(/\D/g,"");
+  if(d.startsWith("0098"))d=d.slice(4);else if(d.startsWith("98")&&d.length>=12)d=d.slice(2);
+  if(d.startsWith("0"))d=d.slice(1);
+  return /^9\d{9}$/.test(d)?d:null;
+}
+const fullName=c=>[c.firstName,c.lastName].filter(Boolean).join(" ");
+const dname=c=>c.company||fullName(c)||"(بدون نام)";
+
+/* ================= ذخیره‌سازی خودکار ================= */
+function load(){
+  try{const raw=localStorage.getItem(KEY);customers=raw?JSON.parse(raw):[];if(!Array.isArray(customers))customers=[];}catch(e){customers=[];}
+  try{tombs=JSON.parse(localStorage.getItem(TOMB)||"{}")||{};}catch(e){tombs={};}
+  customers.forEach(c=>{c.calls=c.calls||[];c.orders=c.orders||[];c.del=c.del||{};if(!c.updatedAt)c.updatedAt=Date.parse(c.createdAt)||1;});
+}
+function store(){
+  const js=JSON.stringify(customers);
+  try{localStorage.setItem(KEY,js);localStorage.setItem(TOMB,JSON.stringify(tombs));}
+  catch(e){
+    try{localStorage.removeItem(SNAP);localStorage.removeItem(UNDO);localStorage.setItem(KEY,js);localStorage.setItem(TOMB,JSON.stringify(tombs));}
+    catch(e2){toast("ذخیره‌سازی انجام نشد! همین حالا پشتیبان‌گیری کنید.");}
+  }
+}
+function save(){store();scheduleBackup();scheduleSync();}
+const touch=c=>{c.updatedAt=Date.now();};
+function snapshot(){
+  try{
+    const day=todayISO(),js=JSON.stringify(customers);let s=JSON.parse(localStorage.getItem(SNAP)||"[]");
+    const i=s.findIndex(x=>x.d===day);if(i>=0)s[i].j=js;else s.push({d:day,j:js});
+    localStorage.setItem(SNAP,JSON.stringify(s.slice(-7)));
+  }catch(e){}
+}
+let bt;
+function scheduleBackup(){
+  clearTimeout(bt);
+  bt=setTimeout(()=>{snapshot();if(window.nativeBackup){try{window.nativeBackup.save(JSON.stringify(customers)).catch(()=>{});}catch(e){}}},2000);
+}
+function keepUndo(label){try{localStorage.setItem(UNDO,JSON.stringify({t:new Date().toISOString(),label,j:JSON.stringify(customers)}));}catch(e){}}
+window.addEventListener("pagehide",()=>{clearTimeout(bt);snapshot();});
+
+/* ================= ادغام اطلاعات دو دستگاه ================= */
+const normC=c=>{c.calls=Array.isArray(c.calls)?c.calls:[];c.orders=Array.isArray(c.orders)?c.orders:[];c.del=c.del&&typeof c.del==="object"?c.del:{};c.updatedAt=c.updatedAt||Date.parse(c.createdAt)||1;return c;};
+function unionById(older,newer,del){
+  const m=new Map();(older||[]).forEach(x=>m.set(x.id,x));(newer||[]).forEach(x=>m.set(x.id,x));
+  return [...m.values()].filter(x=>!del[x.id]);
+}
+function mergeCustomer(a,b){
+  const[n,o]=(a.updatedAt>=b.updatedAt)?[a,b]:[b,a];
+  const del={...o.del,...n.del};
+  return {...n,del,calls:unionById(o.calls,n.calls,del),orders:unionById(o.orders,n.orders,del),updatedAt:Math.max(a.updatedAt,b.updatedAt)};
+}
+function mergeSets(A,TA,B,TB){
+  const tomb={...(TA||{})};for(const k in (TB||{}))tomb[k]=Math.max(tomb[k]||0,TB[k]);
+  const map=new Map();
+  [...A,...(Array.isArray(B)?B:[])].forEach(c=>{if(!c||!c.id)return;normC(c);const o=map.get(c.id);map.set(c.id,o?mergeCustomer(o,c):c);});
+  const out=[];map.forEach((c,id)=>{if(tomb[id]&&tomb[id]>=c.updatedAt)return;out.push(c);});
+  return{customers:out,tombs:tomb};
+}
+function replaceAll(list){
+  const now=Date.now(),ids=new Set(list.map(c=>c.id));
+  customers.forEach(c=>{if(!ids.has(c.id))tombs[c.id]=now;});
+  list.forEach(c=>{normC(c);c.updatedAt=now;delete tombs[c.id];});
+  customers=list;
+}
+
+/* ================= منطق پیگیری ================= */
+const lastAct=c=>c.calls.length?c.calls.slice().sort((a,b)=>a.at<b.at?-1:1).pop():null;
+function followInfo(c){
+  const t=todayISO(),last=lastAct(c);
+  if(c.stage===LOST)return{needs:false,level:"done",label:"بسته شده",due:null,reason:""};
+  let due=null,reason="";
+  if(!last){due=(c.createdAt||t).slice(0,10);reason="هنوز تماس گرفته نشده";}
+  else if(!last.answered){due=last.next||last.at.slice(0,10);reason="آخرین تماس بی‌پاسخ بود";}
+  else if(last.next){due=last.next;reason="پیگیری برنامه‌ریزی‌شده";}
+  if(!due)return{needs:false,level:"done",label:"پیگیری لازم نیست",due:null,reason:""};
+  let level=due<t?"overdue":due===t?"today":"upcoming";
+  if(!last&&level!=="upcoming")level="new";
+  const label=level==="overdue"?"عقب‌افتاده":level==="today"?"امروز":level==="new"?"تماس نگرفته‌اید":"پیگیری "+fmtShort(due);
+  return{needs:true,level,label,due,reason};
+}
+const ORDER={overdue:0,today:1,new:2,upcoming:3};
+
+/* ================= آمار ================= */
+function renderStats(){
+  let urgent=0,open=0,won=0,meters=0;
+  customers.forEach(c=>{
+    const f=followInfo(c);if(f.needs&&f.level!=="upcoming")urgent++;
+    if(c.stage!==LOST&&c.stage!=="تحویل شد")meters+=num(c.area);
+    c.orders.forEach(o=>{const v=num(o.qty)*num(o.price);
+      if(o.status==="ارسال شد")open+=v;else if(o.status==="پذیرفته شد"||o.status==="تحویل شد")won+=v;});
+  });
+  const it=[[fa(customers.length),"کل مشتریان"],[fa(urgent),"پیگیری امروز و عقب‌افتاده"],[fmt(meters,1)+" متر","متراژ پروژه‌های در جریان"],[money(open),"پیش‌فاکتورهای باز"],[money(won),"فروش قطعی"]];
+  $("stats").innerHTML=it.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("followCount").textContent=fa(urgent);$("followCount").style.display=urgent?"":"none";
+  const lb=localStorage.getItem(LASTB),stale=customers.length&&(!lb||daysBetween(lb,todayISO())>=7);
+  $("dataBtn").innerHTML="اکسل و پشتیبان‌گیری"+(stale?'<span class="stale" title="بیش از یک هفته از آخرین پشتیبان‌گیری گذشته">!</span>':"");
+}
+
+/* ================= فهرست ================= */
+function matches(c){
+  if(fStage&&c.stage!==fStage)return false;
+  if(fPri&&c.priority!==fPri)return false;
+  if(!query)return true;
+  const q=normDigits(query).toLowerCase();
+  return [c.firstName,c.lastName,c.company,c.mobile,c.landline,c.city,c.address,c.tags,c.notes,c.product,c.owner].some(v=>normDigits(v).toLowerCase().includes(q));
+}
+function itemHTML(c){
+  const f=followInfo(c),l=lastAct(c);
+  const sub=l?KINDS[l.kind||"call"]+((l.kind||"call")==="call"?(l.answered?" • پاسخ داد":" • پاسخ نداد"):"")+" • "+fmtShort(l.at.slice(0,10)):"بدون سابقه";
+  const prod=[c.product,c.area?fmt(num(c.area),1)+" متر":""].filter(Boolean).join(" • ");
+  return `<button class="item" data-id="${c.id}" ${c.id===selectedId?'aria-current="true"':""}>
+   <div class="row"><span class="name"><i class="dot ${PRI_CLASS[c.priority]||"warm"}"></i>${esc(dname(c))}</span><span class="chip ${f.needs?f.level:"done"}">${esc(f.label)}</span></div>
+   <div class="row sub"><span>${esc(c.company?fullName(c):"")} <bdi>${esc(c.mobile||c.landline||"")}</bdi></span><span>${esc(sub)}</span></div>
+   ${prod?`<div class="sub">${esc(prod)}</div>`:""}</button>`;
+}
+function renderList(){
+  const all=customers.filter(matches);let html="";
+  if(tab==="follow"){
+    const items=all.map(c=>({c,f:followInfo(c)})).filter(x=>x.f.needs)
+      .sort((a,b)=>ORDER[a.f.level]-ORDER[b.f.level]||(a.f.due<b.f.due?-1:a.f.due>b.f.due?1:0));
+    if(!items.length)html=`<div class="empty">${customers.length?"مشتری‌ای برای پیگیری نیست. 🎉":"هنوز مشتری‌ای ثبت نشده است."}</div>`;
+    else[["overdue","عقب‌افتاده"],["today","امروز"],["new","هنوز تماس گرفته نشده"],["upcoming","پیگیری‌های آینده"]].forEach(([lv,t])=>{
+      const g=items.filter(x=>x.f.level===lv);if(g.length)html+=`<div class="group-title">${t} (${fa(g.length)})</div>`+g.map(x=>itemHTML(x.c)).join("");});
+  }else{
+    const items=all.slice().sort((a,b)=>dname(a).localeCompare(dname(b),"fa"));
+    html=items.length?items.map(itemHTML).join(""):`<div class="empty">${customers.length?"نتیجه‌ای پیدا نشد.":"هنوز مشتری‌ای ثبت نشده است."}</div>`;
+  }
+  $("list").innerHTML=html;
+}
+
+/* ================= جزئیات ================= */
+function contactLinks(c){
+  const m=normMobile(c.mobile);let h="";
+  if(m)h+=`<a class="lb" href="tel:+98${m}">📞 تماس</a><a class="lb" href="sms:+98${m}">✉ پیامک</a>`;
+  if(c.landline)h+=`<a class="lb" href="tel:${esc(landDial(c.landline))}">☎ تلفن ثابت</a>`;
+  const tg=handle(c.telegram),ei=handle(c.eitaa);
+  if(tg||m)h+=`<a class="lb tg" target="_blank" rel="noopener" href="${tg?"https://t.me/"+encodeURIComponent(tg):"https://t.me/+98"+m}">تلگرام</a>`;
+  if(ei||m)h+=`<button class="lb ei" data-action="eitaa">ایتا</button>`;
+  if(m)h+=`<a class="lb wa" target="_blank" rel="noopener" href="https://wa.me/98${m}">واتس‌اپ</a>`;
+  if(c.email)h+=`<a class="lb" href="mailto:${esc(c.email)}">ایمیل</a>`;
+  return h;
+}
+const kv=(l,v)=>v?`<div><span>${l}:</span> ${esc(v)}</div>`:"";
+const jdInput=(key,iso)=>`<input class="jd" readonly data-jd="${key}" value="${iso?esc(fmtDate(iso)):""}" placeholder="انتخاب تاریخ" aria-label="تاریخ">`;
+function renderDetail(){
+  const c=customers.find(x=>x.id===selectedId),el=$("detail");
+  if(!c){el.innerHTML=`<div class="empty">یک مشتری را از فهرست انتخاب کنید یا مشتری جدید اضافه کنید.</div>`;return;}
+  const f=followInfo(c),acts=c.calls.slice().sort((a,b)=>a.at<b.at?1:-1),orders=c.orders.slice().sort((a,b)=>a.date<b.date?1:-1),isCall=draft.kind==="call";
+  el.innerHTML=`
+  <div class="dh">
+    <div><h2>${esc(dname(c))} <span class="chip ${f.needs?f.level:"done"}">${esc(f.label)}</span></h2>
+      <div class="hint">${f.needs?esc(f.reason)+" — "+fmtDate(f.due):""}</div></div>
+    <div class="actions">
+      <select id="stageSel" aria-label="مرحله فروش">${opts(STAGES,c.stage)}</select>
+      <select id="priSel" aria-label="اولویت">${opts(PRI,c.priority)}</select>
+      <button class="btn small" data-action="edit-customer">ویرایش</button>
+      <button class="btn small danger" data-action="delete-customer">حذف</button>
+    </div>
+  </div>
+  <div class="links">${contactLinks(c)||'<span class="hint">شماره‌ای ثبت نشده است.</span>'}</div>
+  <div class="kv">
+    ${kv("مشتری",c.company?fullName(c):"")}${kv("نوع مشتری",c.ctype)}${kv("موبایل",c.mobile)}${kv("تلفن ثابت",c.landline)}${kv("ایمیل",c.email)}
+    ${kv("محصول مورد نیاز",c.product)}${kv("متراژ",c.area?fmt(num(c.area),2)+" متر":"")}${kv("نوع پروژه",c.ptype)}${kv("شهر",c.city)}${kv("آدرس پروژه",c.address)}
+    ${kv("رنگ نور",c.temp)}${kv("رنگ بدنه",c.bodyColor)}${kv("نوع نصب",c.install)}${kv("بودجه",c.budget?money(num(c.budget)):"")}${kv("زمان مورد نیاز",c.needDate)}
+    ${kv("منبع",c.source)}${kv("کارشناس",c.owner)}${kv("برچسب‌ها",c.tags)}
+  </div>
+  ${c.notes?`<div class="notes">${esc(c.notes)}</div>`:""}
+
+  <div class="box"><h3>ثبت فعالیت جدید</h3>
+    <div class="g2"><div class="field"><label for="dKind">نوع فعالیت</label><select id="dKind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===draft.kind?"selected":""}>${v}</option>`).join("")}</select></div>
+    ${isCall?`<div class="seg" role="group" aria-label="نتیجه تماس" style="align-self:end">
+      <button type="button" class="yes" data-action="answered" data-v="1" aria-pressed="${draft.answered}">✓ پاسخ داد</button>
+      <button type="button" class="no" data-action="answered" data-v="0" aria-pressed="${!draft.answered}">✗ پاسخ نداد</button></div>`:"<div></div>"}</div>
+    <div class="field"><label for="dText">توضیحات (چه اتفاقی افتاد؟)</label>
+      <textarea id="dText" placeholder="مراحل و جزئیات را بنویسید…">${esc(draft.text)}</textarea>
+      <div class="chips">${QUICK.map((s,i)=>`<button type="button" data-action="quick" data-i="${i}">+ ${esc(s)}</button>`).join("")}</div></div>
+    <div class="g3">
+      <div class="field"><label>تاریخ</label>${jdInput("date",draft.date)}</div>
+      <div class="field"><label for="dTime">ساعت</label><input type="time" id="dTime" value="${esc(draft.time)}"></div>
+      <div class="field"><label>پیگیری بعدی (اختیاری)</label>${jdInput("next",draft.next)}
+        <div class="quick"><button type="button" class="btn small" data-action="next" data-d="1">فردا</button><button type="button" class="btn small" data-action="next" data-d="3">۳ روز</button><button type="button" class="btn small" data-action="next" data-d="7">هفته بعد</button><button type="button" class="btn small" data-action="next" data-d="">پاک</button></div></div>
+    </div>
+    <div><button class="btn primary" data-action="save-act">ثبت فعالیت</button>
+    <span class="hint" style="margin-inline-start:10px">${isCall&&!draft.answered?"تماس بی‌پاسخ همیشه در فهرست پیگیری می‌ماند.":"اگر پیگیری بعدی خالی باشد، پیگیری لازم نیست."}</span></div>
+  </div>
+
+  <div class="box"><h3>پیش‌فاکتورها و سفارش‌ها</h3>
+    <div class="g3">
+      <div class="field"><label for="oKind">نوع</label><select id="oKind">${opts(ORD_KINDS,odraft.kind)}</select></div>
+      <div class="field"><label>تاریخ</label>${jdInput("odate",odraft.date)}</div>
+      <div class="field"><label for="oStatus">وضعیت</label><select id="oStatus">${opts(ORD_ST,odraft.status)}</select></div>
+    </div>
+    <div class="g3">
+      <div class="field"><label for="oSpec">شرح (مثلاً لاینر ۱۰۰ سانتی مشکی)</label><input type="text" id="oSpec" value="${esc(odraft.spec)}"></div>
+      <div class="field"><label for="oQty">مقدار</label><div style="display:grid;grid-template-columns:1fr 80px;gap:6px"><input type="text" inputmode="decimal" id="oQty" value="${esc(odraft.qty)}"><select id="oUnit" aria-label="واحد">${opts(ORD_UNITS,odraft.unit)}</select></div></div>
+      <div class="field"><label for="oPrice">قیمت واحد (تومان)</label><input type="text" inputmode="decimal" id="oPrice" value="${esc(odraft.price)}"></div>
+    </div>
+    <div><button class="btn primary" data-action="add-order">افزودن</button></div>
+    ${orders.length?`<div style="overflow:auto"><table class="ord"><tr><th>تاریخ</th><th>نوع</th><th>شرح</th><th>مقدار</th><th>مبلغ کل</th><th>وضعیت</th><th></th></tr>
+    ${orders.map(o=>`<tr><td>${fmtShort(o.date)}</td><td>${esc(o.kind)}</td><td>${esc(o.spec)}</td><td>${fmt(num(o.qty),2)} ${esc(o.unit||"")}</td><td>${money(num(o.qty)*num(o.price))}</td>
+      <td><select data-ostatus="${o.id}">${opts(ORD_ST,o.status)}</select></td><td><button class="btn small danger" data-action="del-order" data-oid="${o.id}">حذف</button></td></tr>`).join("")}</table></div>`:""}
+  </div>
+
+  <div><h3 class="t" style="margin-bottom:8px">سابقه فعالیت‌ها (${fa(acts.length)})</h3><div class="history">
+  ${acts.length?acts.map(k=>{const kind=k.kind||"call",miss=kind==="call"&&!k.answered;return `
+    <div class="act ${miss?"missed":""}"><div class="top">
+      <span class="chip ${miss?"overdue":"done"}">${KINDS[kind]}${kind==="call"?(k.answered?" — پاسخ داد":" — پاسخ نداد"):""}</span>
+      <span class="when">${fmtAt(k.at)}</span>
+      <button class="btn small danger del" data-action="del-act" data-aid="${k.id}">حذف</button></div>
+      ${k.text?`<div class="text">${esc(k.text)}</div>`:""}${k.next?`<div class="next">پیگیری بعدی: ${fmtDate(k.next)}</div>`:""}</div>`;}).join(""):`<div class="empty">هنوز فعالیتی ثبت نشده است.</div>`}
+  </div></div>`;
+}
+function render(){renderStats();renderList();renderDetail();}
+function captureDrafts(){
+  const g=id=>document.getElementById(id);
+  if(g("dText"))draft.text=g("dText").value;
+  if(g("dTime"))draft.time=g("dTime").value||draft.time;
+  if(g("oSpec")){odraft.spec=g("oSpec").value;odraft.qty=g("oQty").value;odraft.price=g("oPrice").value;}
+}
+function select(id){selectedId=id;newDraft();newOrder();closePicker();render();}
+
+/* ================= انتخاب‌گر تاریخ شمسی ================= */
+const pk=$("pk");let pkState=null;
+function openPicker(input){
+  const key=input.dataset.jd,cur=key==="date"?draft.date:key==="next"?draft.next:odraft.date,j=isoToJ(cur||todayISO());
+  pkState={key,y:j.jy,m:j.jm,sel:cur};drawPicker();pk.hidden=false;
+  const r=input.getBoundingClientRect();
+  pk.style.top=Math.max(8,Math.min(r.bottom+4,window.innerHeight-pk.offsetHeight-8))+"px";
+  pk.style.left=Math.max(8,Math.min(r.left,window.innerWidth-pk.offsetWidth-8))+"px";
+}
+function closePicker(){pk.hidden=true;pkState=null;}
+function drawPicker(){
+  const{y,m,sel}=pkState,len=jMonthLen(y,m),g=d2g(j2d(y,m,1));
+  const wd=(new Date(g.gy,g.gm-1,g.gd).getDay()+1)%7,t=todayISO();
+  let cells="";for(let i=0;i<wd;i++)cells+="<span></span>";
+  for(let d=1;d<=len;d++){const iso=jToISO(y,m,d);cells+=`<button type="button" data-pick="${iso}" class="${iso===sel?"sel ":""}${iso===t?"tod":""}">${fa(d)}</button>`;}
+  pk.innerHTML=`<div class="nav"><button type="button" data-pk="next" aria-label="ماه بعد">‹</button><span>${MONTHS[m-1]} ${fa(y)}</span><button type="button" data-pk="prev" aria-label="ماه قبل">›</button></div>
+   <div class="grid">${["ش","ی","د","س","چ","پ","ج"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
+   <div class="foot"><button type="button" class="btn small" data-pk="today">امروز</button><button type="button" class="btn small" data-pk="clear">پاک کردن</button></div>`;
+}
+function setDate(key,iso){
+  captureDrafts();
+  if(key==="date")draft.date=iso||todayISO();else if(key==="next")draft.next=iso;else odraft.date=iso||todayISO();
+  closePicker();renderDetail();
+}
+pk.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!pkState)return;
+  if(b.dataset.pick)return setDate(pkState.key,b.dataset.pick);
+  const a=b.dataset.pk;
+  if(a==="next"){pkState.m++;if(pkState.m>12){pkState.m=1;pkState.y++;}drawPicker();}
+  else if(a==="prev"){pkState.m--;if(pkState.m<1){pkState.m=12;pkState.y--;}drawPicker();}
+  else if(a==="today")setDate(pkState.key,todayISO());
+  else if(a==="clear")setDate(pkState.key,"");
+});
+
+/* ================= فرم مشتری ================= */
+const dlg=$("custDlg");
+function openCustomer(id){
+  editingId=id||null;
+  const c=id?customers.find(x=>x.id===id):{stage:STAGES[0],priority:"گرم"};
+  let h=`<h3>${id?"ویرایش مشتری":"مشتری جدید"}</h3>`,open=false;
+  F.forEach(f=>{
+    if(f.g){if(open)h+="</div>";h+=`<div class="sec">${f.g}</div><div class="g2">`;open=true;}
+    const v=c[f.k]||"",idf="f_"+f.k;let inp;
+    if(f.t==="sel")inp=`<select id="${idf}">${opts(f.o,v)}</select>`;
+    else if(f.t==="area")inp=`<textarea id="${idf}" style="min-height:70px">${esc(v)}</textarea>`;
+    else inp=`<input type="${f.t==="email"?"email":f.t==="tel"?"tel":"text"}" ${f.t==="dec"?'inputmode="decimal"':""} id="${idf}" value="${esc(v)}" ${f.t==="tel"?'dir="ltr" style="text-align:right"':""}>`;
+    const chips=f.chips?`<div class="chips">${f.chips.map(p=>`<button type="button" data-action="prod-chip" data-v="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:"";
+    h+=`<div class="field" ${f.t==="area"||f.chips?'style="grid-column:1/-1"':""}><label for="${idf}">${f.l}</label>${inp}${chips}</div>`;
+  });
+  h+=`</div><div class="dlg-actions"><button type="submit" class="btn primary">ذخیره</button><button type="button" class="btn" data-action="cancel-customer">انصراف</button></div>`;
+  $("custForm").innerHTML=h;syncChips();dlg.showModal();$("f_firstName").focus();
+}
+function prodList(){return $("f_product").value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);}
+function syncChips(){const l=prodList();document.querySelectorAll("[data-action=prod-chip]").forEach(b=>b.classList.toggle("on",l.includes(b.dataset.v)));}
+$("custForm").addEventListener("input",e=>{if(e.target.id==="f_product")syncChips();});
+$("custForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data={};F.forEach(f=>{data[f.k]=$("f_"+f.k).value.trim();});
+  if(!data.firstName&&!data.lastName&&!data.company){toast("نام، نام خانوادگی یا نام شرکت را وارد کنید.");return;}
+  const m=normMobile(data.mobile);
+  if(data.mobile&&!m)toast("شماره موبایل معتبر به نظر نمی‌رسد؛ دکمه‌های پیام‌رسان برایش کار نمی‌کنند.");
+  if(m&&customers.some(c=>c.id!==editingId&&normMobile(c.mobile)===m)&&!confirm("این شماره قبلاً برای مشتری دیگری ثبت شده. باز هم ذخیره شود؟"))return;
+  if(editingId){const c0=customers.find(x=>x.id===editingId);Object.assign(c0,data);touch(c0);}
+  else{const c={id:uid(),createdAt:new Date().toISOString(),updatedAt:Date.now(),calls:[],orders:[],del:{},...data};customers.push(c);selectedId=c.id;newDraft();newOrder();tab="follow";syncTabs();}
+  save();dlg.close();render();toast("ذخیره شد");
+});
+
+/* ================= ثبت فعالیت و سفارش ================= */
+function saveAct(){
+  captureDrafts();const c=customers.find(x=>x.id===selectedId);if(!c)return;
+  const isCall=draft.kind==="call";let next=draft.next;
+  if(isCall&&!draft.answered&&!next)next=addDays(1);
+  c.calls.push({id:uid(),kind:draft.kind,at:draft.date+"T"+(draft.time||"00:00"),answered:isCall?draft.answered:true,text:draft.text.trim(),next});
+  if(c.stage===STAGES[0]&&draft.answered)c.stage=STAGES[1];
+  touch(c);save();newDraft();render();toast("فعالیت ثبت شد");
+}
+function addOrder(){
+  captureDrafts();const c=customers.find(x=>x.id===selectedId);if(!c)return;
+  if(!odraft.spec.trim()&&!num(odraft.qty)){toast("شرح یا مقدار را وارد کنید.");return;}
+  c.orders.push({id:uid(),...odraft,spec:odraft.spec.trim()});
+  if(odraft.kind==="پیش‌فاکتور"&&["سرنخ جدید","بررسی نیاز","برآورد / نقشه"].includes(c.stage))c.stage="پیش‌فاکتور ارسال شد";
+  touch(c);save();newOrder();render();toast("ثبت شد");
+}
+
+/* ================= نوشتن xlsx (بدون کتابخانه) ================= */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz;
+  });
+  const cs=cen.reduce((a,p)=>a+p.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,p)=>a+p.length,0));
+  let o=0;all.forEach(p=>{out.set(p,o);o+=p.length;});return out;
+}
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
+function colName(i){let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+/* هر سلول: رشته، عدد، یا {n:عدد, s:سبک} */
+function sheetXml(rows){
+  const widths=[];
+  const data=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>{
+    const ref=colName(ci)+(ri+1);
+    let txt=v&&typeof v==="object"?String(v.n):String(v==null?"":v);
+    widths[ci]=Math.max(widths[ci]||8,Math.min(48,txt.length*1.3+3));
+    if(v&&typeof v==="object")return `<c r="${ref}" s="${v.s||0}"><v>${v.n}</v></c>`;
+    if(typeof v==="number")return `<c r="${ref}"><v>${v}</v></c>`;
+    if(txt==="")return"";
+    return `<c r="${ref}"${ri===0?' s="1"':""} t="inlineStr"><is><t xml:space="preserve">${xe(txt)}</t></is></c>`;
+  }).join("")+`</row>`).join("");
+  const cols=widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w.toFixed(1)}" customWidth="1"/>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${data}</sheetData></worksheet>`;
+}
+function makeXlsx(sheets){
+  const enc=new TextEncoder(),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const ns='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',rel='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const files=[
+   {name:"[Content_Types].xml",x:H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`},
+   {name:"_rels/.rels",x:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+   {name:"xl/workbook.xml",x:H+`<workbook ${ns} ${rel}><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`},
+   {name:"xl/_rels/workbook.xml.rels",x:H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+   {name:"xl/styles.xml",x:H+`<styleSheet ${ns}><fonts count="2"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E79"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+   ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,x:sheetXml(s.rows)}))
+  ].map(f=>({name:f.name,data:enc.encode(f.x)}));
+  return makeZip(files);
+}
+const MONEY=n=>({n:Math.round(n),s:2});
+function buildWorkbook(){
+  const head=F.map(f=>f.l).concat(["وضعیت پیگیری","تاریخ پیگیری (شمسی)","تعداد فعالیت","آخرین فعالیت","توضیحات آخرین فعالیت","تاریخ ثبت (شمسی)"]);
+  const rows=[head];
+  customers.forEach(c=>{const f=followInfo(c),l=lastAct(c);
+    rows.push(F.map(x=>(x.t==="dec"&&c[x.k]!==""&&c[x.k]!=null)?num(c[x.k]):(c[x.k]||"")).concat([f.label,f.due?fmtShort(f.due):"",c.calls.length,l?KINDS[l.kind||"call"]+" "+fmtShort(l.at.slice(0,10)):"",l?l.text:"",c.createdAt?fmtShort(c.createdAt.slice(0,10)):""]));});
+  const acts=[["مشتری","موبایل","نوع فعالیت","نتیجه","تاریخ (شمسی)","ساعت","توضیحات","پیگیری بعدی (شمسی)"]];
+  const ords=[["مشتری","موبایل","نوع","تاریخ (شمسی)","شرح","مقدار","واحد","قیمت واحد","مبلغ کل","وضعیت"]];
+  customers.forEach(c=>{
+    c.calls.slice().sort((a,b)=>a.at<b.at?-1:1).forEach(k=>{const kd=k.kind||"call";acts.push([dname(c),c.mobile||"",KINDS[kd],kd==="call"?(k.answered?"پاسخ داد":"پاسخ نداد"):"",fmtShort(k.at.slice(0,10)),k.at.slice(11,16),k.text||"",k.next?fmtShort(k.next):""]);});
+    c.orders.forEach(o=>ords.push([dname(c),c.mobile||"",o.kind,fmtShort(o.date),o.spec,num(o.qty),o.unit||"",MONEY(num(o.price)),MONEY(num(o.qty)*num(o.price)),o.status]));
+  });
+  return makeXlsx([{name:"مشتریان",rows},{name:"فعالیت‌ها",rows:acts},{name:"پیش‌فاکتورها",rows:ords}]);
+}
+
+/* ================= ذخیره / اشتراک فایل ================= */
+const XLSX_MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+function toB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
+async function saveFile(name,data,mime){
+  const bytes=typeof data==="string"?new TextEncoder().encode(data):data;
+  const cap=window.Capacitor,P=cap&&cap.Plugins;
+  if(cap&&cap.isNativePlatform&&cap.isNativePlatform()&&P&&P.Filesystem&&P.Share){
+    const r=await P.Filesystem.writeFile({path:name,data:toB64(bytes),directory:"CACHE"});
+    await P.Share.share({title:name,files:[r.uri],dialogTitle:"ذخیره یا ارسال فایل"});
+    return;
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:mime}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const markBackup=()=>{try{localStorage.setItem(LASTB,todayISO());}catch(e){}renderStats();};
+async function exportXlsx(){try{await saveFile("customers-"+todayISO()+".xlsx",buildWorkbook(),XLSX_MIME);markBackup();toast("فایل اکسل آماده شد");}catch(e){toast("ذخیره فایل انجام نشد.");}}
+async function exportJSON(){try{await saveFile("crm-backup-"+todayISO()+".json",JSON.stringify(customers),"application/json");markBackup();toast("فایل پشتیبان آماده شد");}catch(e){toast("ذخیره فایل انجام نشد.");}}
+async function downloadTemplate(){
+  const rows=[["نام","نام خانوادگی","موبایل","محصول مورد نیاز","متراژ","توضیحات"],["علی","رضایی","09121234567","لاینر","45","آپارتمان ۱۲۰ متری، سقف کناف"]];
+  try{await saveFile("customers-template.xlsx",makeXlsx([{name:"مشتریان",rows}]),XLSX_MIME);}catch(e){toast("ذخیره فایل انجام نشد.");}
+}
+
+/* ================= خواندن xlsx / csv ================= */
+async function inflateRaw(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return new Uint8Array(await new Response(s).arrayBuffer());}
+async function readZip(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("zip");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let i=0;i<n&&dv.getUint32(p,true)===0x02014b50;i++){
+    const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[td.decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};
+    p+=46+nl+el+cl;
+  }
+  return{names:Object.keys(files),async text(name){
+    const f=files[name];if(!f)return null;
+    const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u8.subarray(s,s+f.cs);
+    return td.decode(f.m===0?d:await inflateRaw(d));}};
+}
+async function readXlsx(buf){
+  const z=await readZip(buf),P=new DOMParser(),xml=t=>P.parseFromString(t,"application/xml");
+  const sx=await z.text("xl/sharedStrings.xml"),sst=[];
+  if(sx)for(const si of xml(sx).getElementsByTagName("si"))sst.push([...si.getElementsByTagName("t")].map(t=>t.textContent).join(""));
+  const sheet=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]))[0];
+  if(!sheet)throw new Error("sheet");
+  const rows=[];
+  for(const c of xml(await z.text(sheet)).getElementsByTagName("c")){
+    const m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute("r")||"");if(!m)continue;
+    let col=0;for(const ch of m[1])col=col*26+ch.charCodeAt(0)-64;col--;
+    const r=Number(m[2])-1,t=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];let val="";
+    if(t==="s"&&v)val=sst[Number(v.textContent)]||"";
+    else if(t==="inlineStr")val=[...c.getElementsByTagName("t")].map(x=>x.textContent).join("");
+    else if(v)val=v.textContent;
+    (rows[r]=rows[r]||[])[col]=val;
+  }
+  return rows.filter(r=>r&&r.some(x=>String(x==null?"":x).trim()));
+}
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,"");
+  const first=text.split(/\r?\n/)[0]||"",delim=[",",";","\t"].map(d=>[d,first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=ch;}
+    else if(ch==='"')q=true;
+    else if(ch===delim){row.push(cell);cell="";}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell="";}
+    else cell+=ch;}
+  if(cell||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(r=>r.some(x=>String(x).trim()));
+}
+const normHead=s=>String(s||"").replace(/[\u200c\s()]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک").toLowerCase();
+const cellStr=v=>String(v==null?"":v).trim();
+function rowsToCustomers(rows){
+  if(!rows.length)return{list:[],skipped:0};
+  const map={};let full=-1;
+  rows[0].forEach((h,i)=>{const nh=normHead(h);if(!nh)return;
+    if(FULLN.includes(nh)){if(full<0)full=i;return;}
+    const f=F.find(x=>normHead(x.l)===nh||x.a.some(a=>normHead(a)===nh));
+    if(f){if(!(f.k in map))map[f.k]=i;}
+    else if(nh==="تلفن"&&!("mobile" in map))map.mobile=i;});
+  let start=1;
+  if(Object.keys(map).length+(full>=0?1:0)<2){   /* فایل بدون عنوان: ترتیب نام، فامیل، تلفن، محصول، متراژ، توضیحات */
+    Object.keys(map).forEach(k=>delete map[k]);full=-1;
+    ["firstName","lastName","mobile","product","area","notes"].forEach((k,i)=>map[k]=i);
+    start=rows[0].some(x=>/\d{7,}/.test(normDigits(x)))?0:1;
+  }
+  const have=new Set(customers.map(c=>normMobile(c.mobile)).filter(Boolean)),list=[];let skipped=0;
+  rows.slice(start).forEach(r=>{
+    const c={id:uid(),createdAt:new Date().toISOString(),updatedAt:Date.now(),calls:[],orders:[],del:{}};
+    F.forEach(f=>{let v=f.k in map?cellStr(r[map[f.k]]):"";
+      if(f.t==="dec")v=v?String(num(v)||""):"";
+      if(f.k==="stage"&&!STAGES.includes(v))v=STAGES[0];
+      if(f.k==="priority"&&!PRI.includes(v))v="گرم";
+      c[f.k]=v;});
+    if(full>=0&&!c.firstName&&!c.lastName){const p=cellStr(r[full]).split(/\s+/).filter(Boolean);c.firstName=p.shift()||"";c.lastName=p.join(" ");}
+    if(!c.firstName&&!c.lastName&&!c.company)return;
+    if(c.mobile){const m=normMobile(c.mobile);
+      if(m){if(have.has(m)){skipped++;return;}have.add(m);c.mobile="0"+m;}
+      else if(!c.landline){c.landline=c.mobile;c.mobile="";}}
+    list.push(c);});
+  return{list,skipped};
+}
+async function importSheet(file){
+  try{
+    const rows=/\.xlsx$/i.test(file.name)?await readXlsx(await file.arrayBuffer()):parseCSV(await file.text());
+    const{list,skipped}=rowsToCustomers(rows);
+    if(!list.length){alert("مشتری جدیدی در فایل پیدا نشد."+(skipped?" ("+fa(skipped)+" مورد تکراری بود)":""));return;}
+    if(!confirm(fa(list.length)+" مشتری اضافه شود؟"+(skipped?"\n("+fa(skipped)+" مورد به‌خاطر موبایل تکراری نادیده گرفته شد)":"")))return;
+    keepUndo("ورود از اکسل");customers.push(...list);save();$("dataDlg").close();render();toast(fa(list.length)+" مشتری اضافه شد");
+  }catch(e){alert("خواندن فایل ممکن نشد. اگر xlsx است، آن را با «Save As → CSV» ذخیره و دوباره امتحان کنید.");}
+}
+function importJSON(file){
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    if(!Array.isArray(d)||d.some(c=>!c||!Array.isArray(c.calls)))throw 0;
+    if(customers.length&&!confirm("اطلاعات فعلی با فایل پشتیبان جایگزین می‌شود. ادامه می‌دهید؟"))return;
+    keepUndo("بازیابی پشتیبان");replaceAll(d);selectedId=null;save();$("dataDlg").close();render();toast("اطلاعات بازیابی شد");
+  }catch(e){alert("فایل پشتیبان معتبر نیست.");}};
+  r.readAsText(file);
+}
+
+/* ================= همگام‌سازی گوشی و کامپیوتر (شبکهٔ محلی، بدون اینترنت) ================= */
+const syncCfg=()=>{try{return JSON.parse(localStorage.getItem(SYNCK)||"{}")||{};}catch(e){return{};}};
+const saveCfg=c=>{try{localStorage.setItem(SYNCK,JSON.stringify(c));}catch(e){}};
+function setSyncStat(t){const el=$("syncStat");if(el)el.textContent=t;}
+let syncing=false,syncTimer;
+function scheduleSync(){
+  if(window.nativeSync)return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(true),4000);
+}
+async function syncNow(silent){
+  const cfg=syncCfg();
+  if(!cfg.addr||!cfg.key){if(!silent)toast("آدرس و کد اتصال را وارد کنید.");return false;}
+  if(syncing)return false;syncing=true;setSyncStat("در حال همگام‌سازی…");
+  try{
+    const url="http://"+cfg.addr.trim().replace(/^https?:\/\//,"").replace(/\/+$/,"")+"/sync";
+    const ctl=typeof AbortController!=="undefined"?new AbortController():null,to=setTimeout(()=>{if(ctl)ctl.abort();},15000);
+    const resp=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","X-Sync-Key":cfg.key.trim()},body:JSON.stringify({customers,tombs}),signal:ctl?ctl.signal:undefined});
+    clearTimeout(to);
+    if(resp.status===401)throw new Error("کد اتصال اشتباه است.");
+    if(!resp.ok)throw new Error("خطای کامپیوتر ("+resp.status+")");
+    const remote=await resp.json(),before=JSON.stringify(customers);
+    const m=mergeSets(customers,tombs,remote.customers||[],remote.tombs||{});
+    customers=m.customers;tombs=m.tombs;store();scheduleBackup();
+    if(JSON.stringify(customers)!==before)render();
+    cfg.last=new Date().toISOString();saveCfg(cfg);setSyncStat("همگام ✓ "+fa(nowTime()));
+    return true;
+  }catch(e){
+    setSyncStat("همگام‌سازی نشد");
+    if(!silent)toast(/کد|کامپیوتر/.test(e.message||"")?e.message:"به کامپیوتر وصل نشد. هر دو را به یک وای‌فای وصل کنید و برنامهٔ کامپیوتر را باز نگه دارید.");
+    return false;
+  }finally{syncing=false;}
+}
+
+/* ================= پنجرهٔ داده‌ها ================= */
+async function openData(){
+  let snaps=[],undo=null;
+  try{snaps=JSON.parse(localStorage.getItem(SNAP)||"[]").reverse();}catch(e){}
+  try{undo=JSON.parse(localStorage.getItem(UNDO)||"null");}catch(e){}
+  const lb=localStorage.getItem(LASTB);
+  const native=window.nativeBackup?await window.nativeBackup.folder().catch(()=>""):"";
+  let syncHtml="";
+  if(window.nativeSync){
+    const si=await window.nativeSync.info().catch(()=>null);
+    if(si)syncHtml=`<div class="sec">همگام‌سازی با گوشی (بدون اینترنت)</div>
+     <p class="hint" style="margin:0">گوشی و این کامپیوتر باید به یک مودم / وای‌فای وصل باشند. در برنامهٔ گوشی، بخش «همگام‌سازی» همین اطلاعات را یک بار وارد کنید:</p>
+     <div class="notes">آدرس: <b><bdi>${si.addrs.length?si.addrs.map(a=>esc(a+":"+si.port)).join("  یا  "):"(کامپیوتر به شبکه وصل نیست)"}</bdi></b><br>کد اتصال: <b><bdi>${esc(si.key)}</bdi></b></div>
+     <div class="quick"><button class="btn small" data-action="new-key">ساخت کد جدید</button></div>
+     <p class="hint" style="margin:0">اگر ویندوز پیام فایروال داد، گزینهٔ شبکهٔ خصوصی (Private) را مجاز کنید. برنامهٔ کامپیوتر باید باز باشد.</p>`;
+  }else{
+    const cfg=syncCfg();
+    syncHtml=`<div class="sec">همگام‌سازی با کامپیوتر (بدون اینترنت)</div>
+     <p class="hint" style="margin:0">گوشی و کامپیوتر را به یک وای‌فای وصل کنید و برنامهٔ کامپیوتر را باز بگذارید. آدرس و کد اتصال را از بخش همگام‌سازی برنامهٔ کامپیوتر بخوانید.</p>
+     <div class="g2"><div class="field"><label for="sAddr">آدرس کامپیوتر</label><input type="text" id="sAddr" dir="ltr" style="text-align:left" placeholder="192.168.1.20:48765" value="${esc(cfg.addr||"")}"></div>
+     <div class="field"><label for="sKey">کد اتصال</label><input type="text" id="sKey" dir="ltr" style="text-align:left" value="${esc(cfg.key||"")}"></div></div>
+     <div class="quick"><button class="btn primary" data-action="sync-now">همگام‌سازی الان</button></div>
+     <p class="hint" style="margin:0">${cfg.last?"آخرین همگام‌سازی: "+fmtAt(cfg.last.slice(0,10)+"T"+new Date(cfg.last).toTimeString().slice(0,5)):"هنوز همگام‌سازی نشده."} — بعد از هر تغییر و هر یک دقیقه، خودکار انجام می‌شود.</p>`;
+  }
+  $("dataBody").innerHTML=`<h3>اکسل و پشتیبان‌گیری</h3>
+   ${syncHtml}
+   <p class="hint" style="margin:0">اطلاعات برنامه با هر تغییر خودکار ذخیره می‌شود. برای اطمینان بیشتر، گاهی فایل اکسل یا پشتیبان کامل بگیرید و جای دیگری نگه دارید.<br>آخرین پشتیبان‌گیری: <b>${lb?(daysBetween(lb,todayISO())?fa(daysBetween(lb,todayISO()))+" روز پیش":"امروز"):"هنوز انجام نشده"}</b></p>
+   <div class="sec">اکسل</div>
+   <div class="quick"><button class="btn primary" data-action="export-xlsx">ذخیره همهٔ اطلاعات به‌صورت اکسل</button></div>
+   <div class="quick"><button class="btn" data-action="import-xlsx">ورود مشتریان از اکسل / CSV</button><button class="btn" data-action="template">دانلود فایل نمونه</button></div>
+   <p class="hint" style="margin:0">ستون‌ها از روی عنوان شناخته می‌شوند: نام، نام خانوادگی (یا «نام و نام خانوادگی»)، موبایل، محصول مورد نیاز، متراژ، توضیحات و غیره. اگر فایل عنوان ندارد، ترتیب ستون‌ها باید همین باشد. موبایل تکراری اضافه نمی‌شود.</p>
+   <div class="sec">پشتیبان کامل</div>
+   <div class="quick"><button class="btn" data-action="export-json">پشتیبان‌گیری کامل</button><button class="btn" data-action="import-json">بازیابی از فایل پشتیبان</button></div>
+   ${native?`<p class="hint" style="margin:0">پشتیبان خودکار روزانه در این پوشه ذخیره می‌شود:<br><bdi>${esc(native)}</bdi> <button class="btn small" data-action="open-folder">باز کردن پوشه</button></p>`:""}
+   <div class="sec">نسخه‌های خودکار داخل برنامه (۷ روز اخیر)</div>
+   ${snaps.length?snaps.map(s=>{let n=0;try{n=JSON.parse(s.j).length;}catch(e){}return `<div class="snap"><span>${fmtDate(s.d)} — ${fa(n)} مشتری</span><button class="btn small" data-action="restore-snap" data-d="${s.d}">بازیابی</button></div>`;}).join(""):'<div class="hint">هنوز نسخه‌ای ساخته نشده.</div>'}
+   ${undo?`<div class="snap"><span>برگرداندن وضعیت قبل از «${esc(undo.label)}»</span><button class="btn small" data-action="undo">برگردان</button></div>`:""}
+   <div class="dlg-actions"><button class="btn" data-action="close-data">بستن</button></div>`;
+  $("dataDlg").showModal();
+}
+function restoreJSON(js,label){
+  try{const d=JSON.parse(js);if(!Array.isArray(d))throw 0;
+    keepUndo(label);replaceAll(d);selectedId=null;save();$("dataDlg").close();render();toast("بازیابی شد");}
+  catch(e){alert("بازیابی ممکن نشد.");}
+}
+
+/* ================= رویدادها ================= */
+function syncTabs(){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));}
+document.addEventListener("click",e=>{
+  const jd=e.target.closest(".jd");
+  if(jd){e.preventDefault();captureDrafts();openPicker(jd);return;}
+  if(pkState&&!e.target.closest("#pk"))closePicker();
+  const tb=e.target.closest(".tab");if(tb){tab=tb.dataset.tab;syncTabs();renderList();return;}
+  const it=e.target.closest(".item");if(it){select(it.dataset.id);return;}
+  const b=e.target.closest("[data-action]");if(!b)return;
+  const c=customers.find(x=>x.id===selectedId);
+  switch(b.dataset.action){
+    case"add-customer":openCustomer();break;
+    case"edit-customer":openCustomer(selectedId);break;
+    case"cancel-customer":dlg.close();break;
+    case"prod-chip":{const l=prodList(),v=b.dataset.v,i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);$("f_product").value=l.join("، ");syncChips();break;}
+    case"delete-customer":if(c&&confirm("«"+dname(c)+"» و تمام سابقه‌اش حذف شود؟")){keepUndo("حذف مشتری");tombs[selectedId]=Date.now();customers=customers.filter(x=>x.id!==selectedId);selectedId=null;save();render();toast("حذف شد (در پنجرهٔ پشتیبان‌گیری می‌توانید برگردانید)");}break;
+    case"answered":captureDrafts();draft.answered=b.dataset.v==="1";if(!draft.answered&&!draft.next)draft.next=addDays(1);renderDetail();break;
+    case"quick":{captureDrafts();draft.text=(draft.text.trim()?draft.text.replace(/\s+$/,"")+"\n":"")+"• "+QUICK[Number(b.dataset.i)]+"\n";renderDetail();const t=$("dText");t.focus();t.setSelectionRange(t.value.length,t.value.length);break;}
+    case"next":captureDrafts();draft.next=b.dataset.d?addDays(Number(b.dataset.d)):"";renderDetail();break;
+    case"save-act":saveAct();break;
+    case"del-act":if(c&&confirm("این فعالیت حذف شود؟")){(c.del=c.del||{})[b.dataset.aid]=Date.now();c.calls=c.calls.filter(k=>k.id!==b.dataset.aid);touch(c);save();render();}break;
+    case"add-order":addOrder();break;
+    case"del-order":if(c&&confirm("این مورد حذف شود؟")){(c.del=c.del||{})[b.dataset.oid]=Date.now();c.orders=c.orders.filter(o=>o.id!==b.dataset.oid);touch(c);save();render();}break;
+    case"eitaa":{
+      const ei=handle(c.eitaa),m=normMobile(c.mobile);
+      if(ei)window.open("https://eitaa.com/"+encodeURIComponent(ei),"_blank","noopener");
+      else if(m)(navigator.clipboard?navigator.clipboard.writeText("0"+m):Promise.reject()).catch(()=>{}).finally(()=>{toast("شماره کپی شد؛ در ایتا جستجو کنید.");window.open("https://web.eitaa.com/","_blank","noopener");});
+      break;}
+    case"open-data":openData();break;
+    case"close-data":$("dataDlg").close();break;
+    case"export-xlsx":exportXlsx();break;
+    case"import-xlsx":$("xlsxFile").click();break;
+    case"template":downloadTemplate();break;
+    case"export-json":exportJSON();break;
+    case"import-json":$("jsonFile").click();break;
+    case"sync-now":syncNow(false).then(ok=>{if(ok){toast("همگام‌سازی انجام شد");openData();}});break;
+    case"new-key":if(window.nativeSync&&confirm("کد جدید ساخته شود؟ گوشی باید دوباره کد را وارد کند."))window.nativeSync.resetKey().then(openData);break;
+    case"open-folder":if(window.nativeBackup)window.nativeBackup.openFolder();break;
+    case"restore-snap":{const s=JSON.parse(localStorage.getItem(SNAP)||"[]").find(x=>x.d===b.dataset.d);
+      if(s&&confirm("اطلاعات فعلی با نسخهٔ "+fmtDate(s.d)+" جایگزین شود؟"))restoreJSON(s.j,"بازیابی نسخهٔ خودکار");break;}
+    case"undo":{const u=JSON.parse(localStorage.getItem(UNDO)||"null");if(u&&confirm("به وضعیت قبل از «"+u.label+"» برگردد؟"))restoreJSON(u.j,"برگرداندن تغییر");break;}
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pkState)closePicker();});
+document.addEventListener("change",e=>{
+  const c=customers.find(x=>x.id===selectedId),t=e.target;
+  if(t.id==="stageSel"&&c){c.stage=t.value;touch(c);save();render();}
+  else if(t.id==="priSel"&&c){c.priority=t.value;touch(c);save();render();}
+  else if(t.id==="dKind"){captureDrafts();draft.kind=t.value;if(t.value!=="call")draft.answered=true;renderDetail();}
+  else if(t.id==="oKind")odraft.kind=t.value;
+  else if(t.id==="oStatus")odraft.status=t.value;
+  else if(t.id==="oUnit")odraft.unit=t.value;
+  else if(t.dataset.ostatus&&c){const o=c.orders.find(x=>x.id===t.dataset.ostatus);if(o){o.status=t.value;touch(c);save();render();}}
+  else if(t.id==="fStage"){fStage=t.value;renderList();}
+  else if(t.id==="fPri"){fPri=t.value;renderList();}
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="sAddr"||e.target.id==="sKey"){const c=syncCfg();c[e.target.id==="sAddr"?"addr":"key"]=e.target.value.trim();saveCfg(c);}
+});
+$("search").addEventListener("input",e=>{query=e.target.value.trim();renderList();});
+$("xlsxFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)importSheet(f);e.target.value="";});
+$("jsonFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)importJSON(f);e.target.value="";});
+
+load();newDraft();newOrder();
+$("fStage").innerHTML=opts(["",...STAGES],"","همه مرحله‌ها");
+$("fPri").innerHTML=opts(["",...PRI],"","همه اولویت‌ها");
+render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+if(window.nativeBackup&&customers.length)scheduleBackup();
+if(window.nativeSync){
+  window.nativeSync.onRequest(payload=>{
+    if(!payload||!Array.isArray(payload.customers))throw new Error("bad data");
+    const m=mergeSets(customers,tombs,payload.customers,payload.tombs||{});
+    customers=m.customers;tombs=m.tombs;store();scheduleBackup();render();setSyncStat("همگام ✓ "+fa(nowTime()));
+    return{customers,tombs};
+  });
+}else{
+  setTimeout(()=>syncNow(true),1500);
+  setInterval(()=>{if(!document.hidden)syncNow(true);},60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow(true);});
+}
+window.__crm={mergeSets,replaceAll,touch,getState:()=>({customers,tombs}),makeXlsx,parseCSV,rowsToCustomers,buildWorkbook,setCustomers:c=>{customers=c;}};
+})();
+</script>
+</body>
+</html>
